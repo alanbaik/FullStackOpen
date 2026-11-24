@@ -31,6 +31,14 @@ export default [
       ],
       eqeqeq: 'error',
       'no-console': 'off'
+    },
+  },
+  {
+    files: ['**/*.test.{js,jsx}'],
+    languageOptions: {
+      globals: {
+        ...globals.vitest
+      }
     }
   }
 ]
