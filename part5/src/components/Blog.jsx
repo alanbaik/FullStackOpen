@@ -20,7 +20,7 @@ const Blog = ({ blog, handleUpdate, handleDelete, user }) => {
 	};
 
 	return (
-		<div style={blogStyle}>
+		<div style={blogStyle} data-testid="blog">
 			<div>
 				{blog.title} {blog.author}
 				<button onClick={() => setShowDetails(!showDetails)}>{showDetails ? "Hide" : "View"}</button>
@@ -30,7 +30,7 @@ const Blog = ({ blog, handleUpdate, handleDelete, user }) => {
 						<div>
 							likes {blog.likes} <button onClick={handleLike}>like</button>
 						</div>
-						<div>{blog.user.name}</div>
+						<div>{blog.user?.name}</div>
 						{blog.user?.username === user.username && <button onClick={() => handleDelete(blog)}>remove</button>}
 					</div>
 				)}

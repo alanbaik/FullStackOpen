@@ -19,13 +19,19 @@ const Form = ({ handleCreate }) => {
 	return (
 		<form onSubmit={addBlog}>
 			<div>
-				Title: <input value={title} onChange={handleTitle} id="blog-title" />
+				<label>
+					Title: <input value={title} onChange={handleTitle} id="blog-title" />
+				</label>
 			</div>
 			<div>
-				Author: <input value={author} onChange={handleAuthor} id="blog-author" />
+				<label>
+					Author: <input value={author} onChange={handleAuthor} id="blog-author" />
+				</label>
 			</div>
 			<div>
-				URL: <input value={url} onChange={handleUrl} id="blog-url" />
+				<label>
+					URL: <input value={url} onChange={handleUrl} id="blog-url" />
+				</label>
 			</div>
 			<div>
 				<button type="submit">Create</button>
