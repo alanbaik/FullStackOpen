@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TextField, Button } from "@mui/material";
 
 const Form = ({ handleCreate }) => {
 	const [title, setTitle] = useState("");
@@ -19,23 +20,17 @@ const Form = ({ handleCreate }) => {
 	return (
 		<form onSubmit={addBlog}>
 			<div>
-				<label>
-					Title: <input value={title} onChange={handleTitle} id="blog-title" />
-				</label>
+				<TextField label="title" value={title} onChange={handleTitle} id="blog-title" margin="dense" />
 			</div>
 			<div>
-				<label>
-					Author: <input value={author} onChange={handleAuthor} id="blog-author" />
-				</label>
+				<TextField label="author" value={author} onChange={handleAuthor} id="blog-author" margin="dense" />
 			</div>
 			<div>
-				<label>
-					URL: <input value={url} onChange={handleUrl} id="blog-url" />
-				</label>
+				<TextField label="url" value={url} onChange={handleUrl} id="blog-url" margin="dense" />
 			</div>
-			<div>
-				<button type="submit">Create</button>
-			</div>
+			<Button type="submit" variant="contained" style={{ marginTop: 10 }}>
+				Create
+			</Button>
 		</form>
 	);
 };

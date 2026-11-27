@@ -16,8 +16,8 @@ describe("Blog app", () => {
 	});
 
 	test("Login form is shown", async ({ page }) => {
-		const locator = page.getByText("Log in to application");
-		await expect(locator).toBeVisible();
+		await page.getByRole("link", { name: "login" }).click();
+		await expect(page.getByText("Log in to application")).toBeVisible();
 	});
 
 	describe("Login", () => {
@@ -55,32 +55,26 @@ describe("Blog app", () => {
 			});
 
 			test("update likes", async ({ page }) => {
-				const secondBlogText = page.getByText("second blog test");
-				const secondBlogElement = secondBlogText.locator("..");
+				await page.getByRole("link", { name: "second blog test" }).click();
+				await page.getByRole("button", { name: "like" }).click();
 
-				await secondBlogElement.getByRole("button", { name: "View" }).click();
-				await secondBlogElement.getByRole("button", { name: "like" }).click();
-
-				await expect(secondBlogElement.getByText("likes 1")).toBeVisible();
+				await expect(page.getByText("1 likes")).toBeVisible();
 			});
 
 			test("delete blog", async ({ page }) => {
-				const secondBlogText = page.getByText("second blog test");
-				const secondBlogElement = secondBlogText.locator("..");
-
-				await secondBlogElement.getByRole("button", { name: "View" }).click();
+				await page.getByRole("link", { name: "second blog test" }).click();
 
 				page.once("dialog", (dialog) => dialog.accept());
-				await secondBlogElement.getByRole("button", { name: "remove" }).click();
+				await page.getByRole("button", { name: "remove" }).click();
 
-				await expect(page.getByText("first blog test")).toBeVisible();
-				await expect(page.getByText("second blog test")).not.toBeVisible();
+				await expect(page).toHaveURL("/");
+				await expect(page.getByRole("link", { name: "first blog test" })).toBeVisible();
+				await expect(page.getByRole("link", { name: "second blog test" })).not.toBeVisible();
 			});
 
 			test("only the creator can see the remove button", async ({ page, request }) => {
-				const ownBlog = page.getByText("second blog test").locator("..");
-				await ownBlog.getByRole("button", { name: "View" }).click();
-				await expect(ownBlog.getByRole("button", { name: "remove" })).toBeVisible();
+				await page.getByRole("link", { name: "second blog test" }).click();
+				await expect(page.getByRole("button", { name: "remove" })).toBeVisible();
 
 				await request.post("/api/users", {
 					data: { name: "Other User", username: "other", password: "secret" },
@@ -88,27 +82,24 @@ describe("Blog app", () => {
 				await page.getByRole("button", { name: "logout" }).click();
 				await login(page, "other", "secret");
 
-				const sameBlog = page.getByText("second blog test").locator("..");
-				await sameBlog.getByRole("button", { name: "View" }).click();
+				await page.getByRole("link", { name: "second blog test" }).click();
 
-				await expect(sameBlog.getByRole("button", { name: "remove" })).not.toBeVisible();
+				await expect(page.getByText("added by Matti Luukkainen")).toBeVisible();
+				await expect(page.getByRole("button", { name: "remove" })).not.toBeVisible();
 			});
 
 			test("blog list is sorted by likes in descending order", async ({ page }) => {
-				const firstBlogElement = page.getByText("first blog test").locator("..");
-				await firstBlogElement.getByRole("button", { name: "View" }).click();
-				await firstBlogElement.getByRole("button", { name: "like" }).click();
+				await page.getByRole("link", { name: "first blog test" }).click();
+				await page.getByRole("button", { name: "like" }).click();
+				await expect(page.getByText("1 likes")).toBeVisible();
+				await page.getByRole("link", { name: "blogs", exact: true }).click();
 
-				await expect(firstBlogElement.getByText("likes 1")).toBeVisible();
-
-				const secondBlogElement = page.getByText("second blog test").locator("..");
-				await secondBlogElement.getByRole("button", { name: "View" }).click();
-				await secondBlogElement.getByRole("button", { name: "like" }).click();
-
-				await expect(secondBlogElement.getByText("likes 1")).toBeVisible();
-
-				await secondBlogElement.getByRole("button", { name: "like" }).click();
-				await expect(secondBlogElement.getByText("likes 2")).toBeVisible();
+				await page.getByRole("link", { name: "second blog test" }).click();
+				await page.getByRole("button", { name: "like" }).click();
+				await expect(page.getByText("1 likes")).toBeVisible();
+				await page.getByRole("button", { name: "like" }).click();
+				await expect(page.getByText("2 likes")).toBeVisible();
+				await page.getByRole("link", { name: "blogs", exact: true }).click();
 
 				const blogs = page.getByTestId("blog");
 				await expect(blogs).toHaveCount(2);
